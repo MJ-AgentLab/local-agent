@@ -22,6 +22,7 @@ function readPage(file) {
   const anchors = new Set()
   const links = []
   let fence
+  let inComment = false
   for (const [index, line] of lines.entries()) {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
     if (fence) {
@@ -32,14 +33,26 @@ function readPage(file) {
       fence = marker
       continue
     }
-    const title = /^ {0,3}#{1,6}\s+(.+)/.exec(line)?.[1]
+    // Count visible navigation only, including when a comment spans lines.
+    let visible = ''
+    let rest = line
+    while (rest) {
+      const marker = inComment ? '-->' : '<!--'
+      const at = rest.indexOf(marker)
+      if (!inComment) visible += at < 0 ? rest : rest.slice(0, at)
+      if (at < 0) break
+      inComment = !inComment
+      rest = rest.slice(at + marker.length)
+    }
+    if (/^( {4}|\t)/.test(visible)) continue
+    const title = /^ {0,3}#{1,6}\s+(.+)/.exec(visible)?.[1]
     if (title) {
       const slug = title.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-')
       let id = slug
       for (let n = 1; anchors.has(id); n++) id = slug + '-' + n
       anchors.add(id)
     }
-    for (const match of line.replace(/`[^`]*`/g, '').matchAll(/\[[^\]]*\]\(([^)]*)\)/g)) {
+    for (const match of visible.replace(/`[^`]*`/g, '').matchAll(/(?<![!\\])\[[^\]]*\]\(([^)]*)\)/g)) {
       const href = match[1].trim()
       if (/^(https?:\/\/|mailto:)/i.test(href)) continue
       links.push({ href, line: index + 1 })
