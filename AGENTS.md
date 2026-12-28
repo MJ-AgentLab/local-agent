@@ -1,0 +1,32 @@
+# Local-Agent 任务指南
+
+先读[工程宪法](docs/CONSTITUTION.md)的适用状态与职责边界，再读[项目定义](docs/PROJECT.md)和当前 Issue，核对交付范围、验收条件与有效委托。
+
+## 开工与交付
+
+1. 核对 `MJ-AgentLab/local-agent` 的读写远端、公共裸仓、登记工作树、分支、基线提交和现有改动。从核实的 `main` 建立或复用 Issue 对应的短分支，只在授权的任务工作树内修改。保留任务外改动。
+2. 简单任务沿用 Issue。多阶段工作先查已有记录，按需在 `plans/<Work-ID>-<slug>/` 维护可公开的材料。提交前检查完整差异，排除凭据、私有配置、内部证据和运行产物。
+3. 在工作树根用 Node.js 22 运行 `node scripts/check-docs.mjs`，按[本地检查说明](README.md#在本地检查文档)修复并复测。记录候选提交、检查结果、失败与未验范围。
+4. 按[协作规则](docs/PROJECT.md#版本控制与协作)和有效委托向 `main` 提交 PR。平台必需人工批准数为 0。独立技术审查和独立成品验收仍须通过。由未参与实施、彼此独立的审查者和验收者分别核对同一候选的实际差异和真实入口行为。修复后重验受影响项。
+5. 合并前核实保护生效、分支与主线严格同步、指定来源的必需 CI 通过、讨论已解决、无阻断意见且独立审验均通过。保护效果待验，不降低已有保护。分别核对推送、开 PR、合并和关单委托，获准后以 Merge commit 合入。
+
+## 固定版 SPE
+
+从本地交接记录定位 [MJ-AgentLab/spe-framework](https://github.com/MJ-AgentLab/spe-framework/tree/39d57f2f809dd75e05363a278208bfea5feb7cdc)，核对仓库和提交 `39d57f2f809dd75e05363a278208bfea5feb7cdc`。下表路径相对该版 SPE 根。无法取回时暂停依赖步骤，不切换到浮动分支。
+
+| 工作 | 固定版入口 |
+|---|---|
+| 接收需求 | `supporting-library/skills/intake-requirement/SKILL.md` |
+| 实施与恢复 | `supporting-library/skills/execute-task/SKILL.md` |
+| 维护文档 | `supporting-library/skills/maintain-docs/SKILL.md`、`standards/documentation/README.md` |
+| 核验交付 | `supporting-library/skills/verify-delivery/SKILL.md`、`standards/quality/README.md` |
+| 工作树与授权 | `standards/version-control/README.md`、`standards/execution/secrets-management.md` |
+| 配置、脚本、执行批次与产物 | `standards/documentation/local-assets.md` |
+| 正式证据与恢复点 | `standards/documentation/engineering-assets.md`、`supporting-library/automation/eac.mjs` |
+
+按需选用 `supporting-library/templates/` 下的 `CONSTITUTION.md`、`PROJECT.md`、`INTENT.md`、`DESIGN.md`、`PLAN.md`。复核导航时，在目标工作树根用 Node.js 22 运行固定版 `supporting-library/automation/check-docs.mjs`，依次传入目标根、`README.md`、`AGENTS.md`。另行核对外部引用与正文含义。
+
+## 资源与证据
+
+- [远程资源登记](docs/PROJECT.md#远程资源登记)是唯一 RRG，沿用原表及[授权依据](docs/PROJECT.md#授权依据)。仅被动登记参数名称，不查找连接配置、不探测服务。托管 CI 只做离线检查，禁止访问 DGX、内网凭据或本地资产。
+- [工程资产中心](docs/PROJECT.md#工程资产中心eac)选用本地树外专属根。初始化不建空目录。首次有获准材料需封存时，由 Owner 核定绑定、权限、磁盘预算与余量，并检查父目录删除或替换风险。条件不明时暂停写入。封存后依据独立保存的回执，用固定版资产工具的 `readAsset` 读回核对。
