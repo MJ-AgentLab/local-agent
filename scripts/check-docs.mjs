@@ -41,6 +41,7 @@ function readPage(file) {
       const at = rest.indexOf(marker)
       if (!inComment) visible += at < 0 ? rest : rest.slice(0, at)
       if (at < 0) break
+      if (!inComment) visible += ' ' // Never join link tokens across an HTML comment.
       inComment = !inComment
       rest = rest.slice(at + marker.length)
     }
@@ -52,8 +53,9 @@ function readPage(file) {
       for (let n = 1; anchors.has(id); n++) id = slug + '-' + n
       anchors.add(id)
     }
-    for (const match of visible.replace(/`[^`]*`/g, '').matchAll(/(?<![!\\])\[[^\]]*\]\(([^)]*)\)/g)) {
-      const href = match[1].trim()
+    for (const match of visible.replace(/`[^`]*`/g, '').matchAll(/(?<![!\\])\[([^\[\]]+)\]\(([^)]*)\)/g)) {
+      if (!match[1].trim()) continue
+      const href = match[2].trim()
       if (/^(https?:\/\/|mailto:)/i.test(href)) continue
       links.push({ href, line: index + 1 })
     }
