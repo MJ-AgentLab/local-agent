@@ -4,7 +4,7 @@ Local-Agent 的目标是让使用者在 Windows 上按发布 ID 运行客户端�
 
 ## 从哪里开始
 
-- [项目定义](docs/PROJECT-missing.md)说明本期需求、服务边界和首测、重部署、复测的验收条件。
+- [项目定义](docs/PROJECT.md)说明本期需求、服务边界和首测、重部署、复测的验收条件。
 - [工程宪法](docs/CONSTITUTION.md)说明谁能决定范围、授权操作和接受交付。当前为待审草案。
 - [任务指南](AGENTS.md)列出工作树核对步骤、固定版 SPE 规范和交付检查。
 
