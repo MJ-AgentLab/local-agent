@@ -1,0 +1,21 @@
+# Local Python environments and generated files
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+# Local runtime material and reports
+.env
+.env.*
+*.dpapi
+*.pem
+*.key
+*.pfx
+*.used
+*.partial
+reports/
+wheels/
+permit.json
+report.json
+public.json
+tls.crt
+known_hosts

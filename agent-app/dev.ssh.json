@@ -1,0 +1,15 @@
+{
+  "version": "ssh/2",
+  "authentication": "windows-agent",
+  "host": "host.docker.internal",
+  "target": "127.0.0.1:8000",
+  "model": "nemotron-3-super",
+  "revision": "4f0cf9daaeb7a4d5e23f80a00e7ed15f0e03caf6",
+  "runtime": "vLLM 0.17.1+bd67d66a linux/arm64",
+  "contract": "94b574102861e1b95feb415857682e5ccd58fde66e1038a25af9f37c27797773",
+  "case": "LAM-U3-01",
+  "calls": [1, 1, 1],
+  "seconds": 75,
+  "max_tokens": 128,
+  "enable_thinking": false
+}

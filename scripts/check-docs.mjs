@@ -1,4 +1,4 @@
-// Check the four engineering pages offline. Supports inline Markdown links
+// Check project navigation and the current intent offline. Supports inline Markdown links
 // and plain ATX heading anchors, not HTML or reference-style links.
 import { readFileSync, lstatSync } from 'node:fs'
 import { posix as path } from 'node:path'
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const entries = ['README.md', 'AGENTS.md']
 const required = ['docs/PROJECT.md', 'docs/CONSTITUTION.md']
+const intent = 'plans/LAM-mvp/INTENT.md'
 const pages = new Map()
 const errors = []
 
@@ -64,7 +65,7 @@ function readPage(file) {
   return { anchors, links }
 }
 
-for (const file of [...entries, ...required]) pages.set(file, readPage(file))
+for (const file of [...entries, ...required, intent]) pages.set(file, readPage(file))
 for (const [file, page] of pages) {
   const destinations = new Set()
   for (const { href, line } of page.links) {
@@ -76,6 +77,9 @@ for (const [file, page] of pages) {
       continue
     }
     destinations.add(target)
+  }
+  if (file === 'docs/PROJECT.md' && !destinations.has(intent)) {
+    errors.push(file + ' needs a link to ' + intent)
   }
   if (entries.includes(file)) {
     for (const target of required) {
