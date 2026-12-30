@@ -79,6 +79,14 @@ Owner 决定范围、权限、风险和最终接受。Dot 协调项目及交接�
 
 首次公开前，由未参与实施者独立核查全部可达对象、提交身份、文件和外链。Owner 另行确认目标仓、准确提交、公开范围与执行身份。首次公开仅纳入 `docs/PROJECT.md`，不带入既有私有历史。后续公开内容按授权范围复核，内部回执、配置与证据留在受控位置。
 
+### GitHub 正式发行（RLG）
+
+`MJ-AgentLab/local-agent` 按 [SPE v0.2.0 协作规范 §5](https://github.com/MJ-AgentLab/spe-framework/blob/ee3a2a083c1219a238d6b269b9ee7c84d80f875d/standards/collaboration/README.md#5-github-release) 发行，正式发布线为 `main`。产品版本唯一来源为已接受合入提交中 `agent-app/lam/__init__.py` 的 `__version__`，采用 SemVer `MAJOR.MINOR.PATCH`，唯一 Tag 为 `v<version>`。`agent-app/pyproject.toml` 的项目版本仅作依赖占位，U3 单独版本化。
+
+Owner 按版本委托执行人、操作和公开范围。受托执行人核定已接受的完整提交 SHA 后手动发行，分别核对建 Tag、保存草稿与正式发布的授权。写入前核实远端正式线包含该提交、审验与 CI 覆盖同版、保护与权限有效，并查全相关 Tag 和 Release（含草稿及预发布）。冲突或状态不明时停写。发布后回读唯一正式 Release，核对仓库、版本、Tag 解引用后的完整提交、说明、接受依据、链接和发布时间，确认非草稿且非预发布。发行说明只公开获准的版本、变更与影响、限制及验收引用。
+
+Windows 另以受控签件关联发布 ID、同版提交、制品与原生 `dev` 报告，保留原报告及其空发布字段。真实调用的适用范围由 Owner 另定，[D5 三项正式验收](#正式验收)保持不变。
+
 ### 工程资产中心（EAC）
 
 **存储位置**　Local，Windows 本机项目级树外专属根。具体位置受控。
