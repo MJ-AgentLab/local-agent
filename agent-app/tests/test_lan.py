@@ -71,7 +71,8 @@ def lab(tmp_path, monkeypatch):
             pass
 
         def settimeout(self, seconds):
-            assert 0 < seconds <= 60
+            # Subtracting two monotonic timestamps can add a fraction of a nanosecond.
+            assert 0 < seconds and round(seconds, 9) <= 60
 
         def bind(self, addr):
             assert addr == (CLIENT, 0)
@@ -153,6 +154,13 @@ def run(lab, code, calls=0, *, approval=None):
     if hasattr(lab, "key"):
         assert not any(lab.key)
     return report
+
+
+def test_timeout_rounding_at_windows_tick(lab, monkeypatch):
+    # On the same GetTickCount64 tick, (93.812 + 60) - 93.812 exceeds 60 by 2 ulps.
+    monkeypatch.setattr(runner, "monotonic", lambda: 93.812)
+    lab.fault = "service_error"
+    run(lab, 16, 1)
 
 
 def test_one_post_and_replay(lab):
