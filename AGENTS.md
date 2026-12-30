@@ -12,6 +12,8 @@
 
 ## 固定版 SPE
 
+仅在 [LDC #6](https://github.com/MJ-AgentLab/local-agent/issues/6) 获准的单个批次内，按该任务的受控交接记录核对固定提交、树和五个文件对象，使用同版任务执行入口、资产规则及配套工具。核对不符时暂停。本批结束后例外失效。其他工作始终采用下列固定版，本批证据仍用封存时的工具读回。
+
 按 v0.2.0 从本地交接记录定位 [MJ-AgentLab/spe-framework](https://github.com/MJ-AgentLab/spe-framework/tree/ee3a2a083c1219a238d6b269b9ee7c84d80f875d)，核对仓库和提交 `ee3a2a083c1219a238d6b269b9ee7c84d80f875d`。下表路径相对该版 SPE 根。无法取回时暂停依赖步骤，不切换到浮动分支。
 
 | 工作 | 固定版入口 |

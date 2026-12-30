@@ -1,6 +1,8 @@
 # Local-Agent
 
-Windows 客户端用 LangChain Agent 执行一条固定指令，检查服务响应和 Agent 最终答案。默认使用禁网 mock，Windows 本机 Dev 可用合成端点。真实 Dev 使用单独授权的 Windows HTTPS 入口。所有路径都执行 `create_agent` 和 `ChatOpenAI`。两个模拟入口不需要密钥。暂未发布正式制品。
+Windows 客户端用 LangChain Agent 执行一条固定指令，检查服务响应和 Agent 最终答案。默认使用禁网 mock，Windows 本机 Dev 可用合成端点。真实 Dev 使用单独授权的 Windows HTTPS 入口。所有路径都执行 `create_agent` 和 `ChatOpenAI`。两个模拟入口不需要密钥。
+
+[v0.1.0](https://github.com/MJ-AgentLab/local-agent/releases/tag/v0.1.0) 已正式发布源码和使用说明，未附预构建镜像。
 
 ## 从哪里开始
 
@@ -38,6 +40,8 @@ Get-Content -Raw -Encoding utf8 "$env:LAM_REPORT_DIR/windows.json"
 `--mode dev` 单独运行只验证拒绝路径。缺配置返回 10，给出配置引用也因缺少实际授权返回 12，均为零请求。不要写入真实连接信息。
 
 ## 托管离线检查
+
+在 [v0.1.0 对应提交 `affce85`](https://github.com/MJ-AgentLab/local-agent/commit/affce85e96be7c36c75c70aedd0081fddc033f69) 的 [Windows 离线测试](https://github.com/MJ-AgentLab/local-agent/actions/runs/52649825227/job/162932087734)中，324 项测试全部通过。此结果仅适用于该次运行。
 
 GitHub Actions 在 Windows 上按同一份 uv.lock 备齐依赖，随后以离线方式运行单元测试和模拟合同检查。测试用合成身份和模拟传输，不需要用户交接目录或模型服务。仓库中的 U3 公开版保留原用例，移除内部证据引用。仅使用与当前源码和文档摘要绑定的许可。
 
@@ -116,4 +120,4 @@ $LASTEXITCODE
 
 回到工作树根，用 Node.js 22 运行 `node scripts/check-docs.mjs`。检查 README 和 AGENTS 是否直达两份正本，PROJECT 是否链接本期 INTENT，以及这五页的本地行内链接和标题锚点。外部网址跳过。按文件与行号修复，再用同一命令复查。
 
-GitHub Actions 在 PR 以 `main` 为目标分支或提交推送到 `main` 时运行此检查。必需任务 `Local-Agent docs` 已验证失败阻断和修复放行。产品离线测试的托管验证仍待后续执行。
+GitHub Actions 在 PR 以 `main` 为目标分支或提交推送到 `main` 时运行此检查。必需任务 `Local-Agent docs` 已验证失败阻断和修复放行。产品测试结果见[托管离线检查](#托管离线检查)。
