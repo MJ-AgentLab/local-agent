@@ -1,0 +1,37 @@
+name: Agent offline tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    name: Local-Agent offline
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: agent-app
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare locked Python environment
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "Unexpected checkout" }
+          python -m pip install --disable-pip-version-check --only-binary=:all: uv==0.11.21
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          uv sync --locked --python 3.12.13 --no-build
+      - name: Run offline unit and mock contract tests
+        env:
+          UV_OFFLINE: '1'
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+          LANGSMITH_TRACING: 'false'
+        run: |
+          .\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q

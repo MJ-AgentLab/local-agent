@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!quality/
+quality/*
+!quality/U3-v0.2.1.md
+!lam/
+lam/*
+!lam/*.py
