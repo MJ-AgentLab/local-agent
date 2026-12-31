@@ -1,0 +1,28 @@
+# Explicit override for compose.yaml. The base stack stays in mock mode.
+services:
+  web:
+    environment:
+      AWI_MODE: live
+
+  agent:
+    networks: [live]
+    environment:
+      AWI_MODE: live
+      AWI_API_URL: "${AWI_API_URL:?AWI_API_URL is required}"
+      AWI_MODEL: "${AWI_MODEL:?AWI_MODEL is required}"
+    secrets: [awi_api_key]
+    volumes:
+      - type: bind
+        source: "${AWI_CA_FILE:?AWI_CA_FILE is required}"
+        target: /run/awi/ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+
+secrets:
+  awi_api_key:
+    environment: AWI_API_KEY
+
+networks:
+  live:
+    driver: bridge

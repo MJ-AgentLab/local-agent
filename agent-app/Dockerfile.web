@@ -1,0 +1,16 @@
+FROM python:3.12.13-slim-bookworm@sha256:6e13e65c55e33adf203d77ee371cf8bf5d81bd4902ef07565721f46bf44917af
+WORKDIR /agent-app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    UV_PYTHON_DOWNLOADS=never LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false
+COPY awi-runtime/pyproject.toml awi-runtime/uv.lock ./awi-runtime/
+RUN echo 'uv==0.11.21 --hash=sha256:b9ecdefa81db7e966d1655988cad6f840316228381dd69131ebc4ae9362bbccd' > /tmp/uv.txt \
+    && python -m pip install --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r /tmp/uv.txt \
+    && uv sync --project awi-runtime --locked --no-dev --no-build --no-cache
+COPY lam/ ./lam/
+ENV PATH="/agent-app/awi-runtime/.venv/bin:${PATH}"
+RUN --network=none sha256sum awi-runtime/uv.lock awi-runtime/pyproject.toml \
+    lam/__init__.py lam/agent/*.py lam/api/*.py lam/memory/*.py > awi.sha256
+USER 10001:10001
+RUN --network=none python -c "from lam.api.app import app"
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "lam.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log", "--no-proxy-headers"]

@@ -1,0 +1,5 @@
+strictPeerDependencies: true
+engineStrict: true
+autoInstallPeers: false
+storeDir: .pnpm-store
+ignoreScripts: true
