@@ -1,0 +1,18 @@
+[
+{"threadId":"t1","runId":"r1","state":{},"messages":[{"id":"u1","role":"user","content":"问好"}],"tools":[],"context":[],"forwardedProps":{}},
+[
+  {"type":"RUN_STARTED","threadId":"t1","runId":"r1"},
+  {"type":"TEXT_MESSAGE_START","messageId":"a1","role":"assistant"},
+  {"type":"TEXT_MESSAGE_CONTENT","messageId":"a1","delta":"你"},
+  {"type":"TEXT_MESSAGE_CONTENT","messageId":"a1","delta":"好"},
+  {"type":"TEXT_MESSAGE_END","messageId":"a1"},
+  {"type":"RUN_FINISHED","threadId":"t1","runId":"r1"}
+],
+{"threadId":"t1","runId":"r2","state":{},"messages":[{"id":"u2","role":"user","content":"问好"}],"tools":[],"context":[],"forwardedProps":{}},
+[
+  {"type":"RUN_STARTED","threadId":"t1","runId":"r2"},
+  {"type":"TEXT_MESSAGE_START","messageId":"a2","role":"assistant"},
+  {"type":"TEXT_MESSAGE_CONTENT","messageId":"a2","delta":"你"},
+  {"type":"RUN_ERROR","code":"TIMEOUT","message":"响应超时"}
+]
+]

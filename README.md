@@ -1,14 +1,98 @@
 # Local-Agent
 
-Windows 客户端用 LangChain Agent 执行一条固定指令，检查服务响应和 Agent 最终答案。默认使用禁网 mock，Windows 本机 Dev 可用合成端点。真实 Dev 使用单独授权的 Windows HTTPS 入口。所有路径都执行 `create_agent` 和 `ChatOpenAI`。两个模拟入口不需要密钥。
+本机 Web 提供流式对话、按会话保存的历史和可跨会话读取的长期事实。默认使用模拟回复，可切换到现有 DCP HTTPS 网关。
+
+Windows 命令行客户端用 LangChain Agent 执行一条固定指令，检查服务响应和 Agent 最终答案。默认使用禁网 mock，Windows 本机 Dev 可用合成端点。真实 Dev 使用单独授权的 Windows HTTPS 入口。命令行各路径都执行 `create_agent` 和 `ChatOpenAI`。两个模拟入口不需要密钥。
 
 [v0.1.0](https://github.com/MJ-AgentLab/local-agent/releases/tag/v0.1.0) 已正式发布源码和使用说明，未附预构建镜像。
 
 ## 从哪里开始
 
+- [启动 Web 对话与记忆](#启动-web-对话与记忆)。`plans/AWI-web-memory/` 下的 `OFFLINE.md` 说明离线复测步骤，`ACCEPTANCE.md` 记录本机验收范围。
 - [项目定义](docs/PROJECT.md)列出四项需求、已审定的 C1/U3 版本和正式验收条件。
 - [工程宪法](docs/CONSTITUTION.md)首版已于 2026-12-28 接受，原文保留首次入库时的状态。
 - [任务指南](AGENTS.md)列出工作树核对步骤、固定版 SPE 规范和交付检查。
+
+## 启动 Web 对话与记忆
+
+这是单人本机测试配置。PostgreSQL 使用一个管理员 `admin` 连接 `awi` 库，Redis 使用内置 `default` 用户。两者分别设置密码，都只接内部网络。只有 Web 发布到 `127.0.0.1:3000`。Agent 具备本项目数据库的管理权限，适用范围限本机测试。
+
+### 1. 填写本机配置
+
+在 Windows 启动 Docker Desktop，使用 Linux 容器。在含有 `compose.yaml` 的工作树根打开 PowerShell。下例适用于 Local-Agent 项目根下有 `.bare` 和已核对权限的 `_local-config` 的布局。其他布局可直接将 `$awiEnv` 设为工作树外配置文件的绝对路径。
+
+```powershell
+$common = git rev-parse --path-format=absolute --git-common-dir
+if ($LASTEXITCODE -ne 0 -or (Split-Path -Leaf $common) -ne '.bare') { throw '请手动指定工作树外的配置路径' }
+$awiEnv = Join-Path (Split-Path -Parent $common) '_local-config/.env'
+if (-not (Test-Path -LiteralPath $awiEnv)) {
+    [System.IO.File]::Copy((Resolve-Path -LiteralPath .env.example).Path, $awiEnv, $false)
+}
+notepad.exe "$awiEnv"
+```
+
+已有地址、模型和证书路径时，只需在本机填写以下三项，保存后再运行后续命令。每项写在一行，建议用英文单引号包住含特殊字符的值。不要将密码或 Key 写入模板、命令行、日志或聊天窗口。同名进程环境变量会覆盖文件中的值。
+
+| 字段 | 填写内容 |
+|---|---|
+| `AWI_POSTGRES_PASSWORD` | 给新项目的 `admin` 设置密码，首次初始化后保留 |
+| `AWI_REDIS_PASSWORD` | 给 Redis 的 `default` 设置另一个密码 |
+| `AWI_API_KEY` | 由调用方本人在获准后填写有效 Key，不加 `Bearer` 前缀。模拟模式可留空 |
+
+若从空模板开始，还需填写 `AWI_API_URL`（DCP 完整 HTTPS 地址，含端口和 `/v1/chat/completions`，无查询串）、`AWI_MODEL`（网关允许的模型名）和 `AWI_CA_FILE`（已核对的 DCP 公开 PEM 证书的宿主绝对路径，供 Agent 只读挂载）。项目根下的证书相对路径为 `_local-config/certificates/dgx-compute-platform/tls.crt`。不要提取 Windows DPAPI 密文或复制旧工作树的整份配置。
+
+### 2. 保留旧卷，确认新项目名
+
+默认用 `awi-mvp` 启动。首次运行前检查目标项目、卷和端口。以下检查只列名称及端口，不读取密码。
+
+```powershell
+docker --context desktop-linux ps -a --filter "label=com.docker.compose.project=awi-mvp" --format "{{.Names}}"
+docker --context desktop-linux volume ls --filter "name=^awi-mvp_" --format "{{.Name}}"
+Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress, LocalPort
+```
+
+首次启动应确认 Docker 可用、端口空闲且新项目名未占用。若发现其他用途的同名资源，先停下核对，勿覆盖。后续重启可复用自己创建的同名卷。
+
+| 选择 | Redis 卷 | PostgreSQL 卷 | 处理方式 |
+|---|---|---|---|
+| 新项目，推荐 | `awi-mvp_redis_data` | `awi-mvp_postgres_data` | 首次启动自动创建，历史和长期事实从空白开始。原项目保持停止 |
+| 保留旧测试数据 | `awi-dev_redis_data` | `awi-dev_postgres_data` | 原样保留。若要查看旧数据，使用原版本与原密码，避免两个项目同时占用 3000 端口 |
+
+旧 PostgreSQL 卷初始化时使用了不同的角色与密码。修改环境变量不会给旧库补建 `admin` 或重置密码。不要把旧卷挂到新项目，也不要执行 `down -v`。若以后决定放弃旧测试数据，再单独核对并处理上表的两只旧卷。启动新版无需删除或迁移任何卷。
+
+### 3. 启动真实模式
+
+在同一 PowerShell 窗口执行。使用两份 Compose 文件和当前源码重新构建。首次构建需能访问镜像及依赖源。`config --quiet` 只检查结构，不能证明密码有效或网关可达。
+
+```powershell
+docker --context desktop-linux compose -p awi-mvp --env-file "$awiEnv" -f compose.yaml -f compose.live.yaml config --quiet
+if ($LASTEXITCODE -ne 0) { throw '请检查配置文件路径和设置' }
+docker --context desktop-linux compose -p awi-mvp --env-file "$awiEnv" -f compose.yaml -f compose.live.yaml up -d --build --wait
+if ($LASTEXITCODE -ne 0) { throw '构建或启动失败，请先检查 Docker 和服务状态' }
+docker --context desktop-linux compose -p awi-mvp --env-file "$awiEnv" -f compose.yaml -f compose.live.yaml ps
+```
+
+确认四个服务均健康，只有 Web 发布到回环地址。打开 [本机 Web](http://127.0.0.1:3000/)，确认显示“真实模型”。启动和健康检查不会请求模型。发送时，当前问题、近期会话历史和勾选的事实会传给网关。首次验证建议新建空会话，不选事实。
+
+真实模式按 DCP SOT 接口发送模型名、消息和流式标记。长度和思考选项沿用模型服务行为，无需额外配置。
+
+完整回答会随会话保存。若页面提示回复因长度限制截断，可先复制需要的文字。本轮问答不会自动保存或续写，下一次发送从上次完整对话继续。若连接中断，页面会核对已保存的历史，不会重发问题。
+
+网关请求体最多 16 KiB。发送新问题时，应用只带上能完整放下的最近连续几轮。特别长的回答仍可在历史中查看。如需引用其中一段，可以把它复制到新问题中。
+
+### 4. 可选模拟模式与停止
+
+若只验证界面和本机记忆，填好两个数据库密码后，仅使用基础文件启动模拟模式。两种模式在同一项目中共用这两个新卷。切换后刷新页面再发送，页面模式与服务不一致时会拒绝提交。
+
+```powershell
+docker --context desktop-linux compose -p awi-mvp --env-file "$awiEnv" -f compose.yaml up -d --build --wait
+```
+
+停止四服务并保留卷。下次按所需模式重新启动，沿用相同项目名和密码。
+
+```powershell
+docker --context desktop-linux compose -p awi-mvp --env-file "$awiEnv" -f compose.yaml stop
+```
 
 ## Windows 本地验证
 

@@ -4,8 +4,10 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 # Local runtime material and reports
+_local-config/
 .env
 .env.*
+!/.env.example
 *.dpapi
 *.pem
 *.key

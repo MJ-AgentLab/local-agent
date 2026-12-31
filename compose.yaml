@@ -1,0 +1,103 @@
+name: awi-mvp
+
+services:
+  web:
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [front, app]
+    environment:
+      AWI_AGENT_URL: http://agent:8000
+    depends_on:
+      agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/', {redirect:'error'}).then(r=>process.exit(r.status===200?0:1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  agent:
+    build:
+      context: ./agent-app
+      dockerfile: Dockerfile.web
+    networks: [app, data]
+    secrets: [redis_password, postgres_password]
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from http.client import HTTPConnection; c=HTTPConnection('127.0.0.1',8000,timeout=3); c.request('GET','/healthz'); exit(0 if c.getresponse().status==200 else 1)"]
+      interval: 10s
+      timeout: 4s
+      start_period: 15s
+      # The read-only probe checks both stores independently of chat admission.
+      retries: 10
+
+  redis:
+    image: redis:8.2.13-bookworm@sha256:af882a19a8c1a631440473ac3442aa399d0c3440a8f2634e74f3e8926d8038a8
+    networks: [data]
+    volumes:
+      - redis_data:/data
+    secrets: [redis_password]
+    # Check the file before command substitution can strip a trailing newline.
+    # Escape Redis double-quoted syntax and pass the configuration on stdin.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        secret=/run/secrets/redis_password
+        test "$$(LC_ALL=C tr -dc '\000\r\n' < "$$secret" | wc -c)" -eq 0
+        escaped="$$(LC_ALL=C sed 's/["\\]/\\&/g' "$$secret")"
+        test -n "$$escaped"
+        exec docker-entrypoint.sh redis-server - <<EOF
+        bind 0.0.0.0
+        appendonly yes
+        requirepass "$$escaped"
+        EOF
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli -e ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    networks: [data]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    secrets: [postgres_password]
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_DB: awi
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/secrets/postgres_password) psql -h 127.0.0.1 -U admin -d awi -Atqc 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+secrets:
+  redis_password:
+    environment: AWI_REDIS_PASSWORD
+  postgres_password:
+    environment: AWI_POSTGRES_PASSWORD
+
+networks:
+  front:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  app:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  redis_data:
+  postgres_data:
