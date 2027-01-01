@@ -1,6 +1,6 @@
 # Local-Agent 任务指南
 
-先读[工程宪法](docs/CONSTITUTION.md)的适用状态与职责边界，再读[项目定义](docs/PROJECT.md)和当前 Issue，核对交付范围、验收条件与有效委托。
+先读[工程宪法](docs/CONSTITUTION.md)和[项目定义](docs/PROJECT.md)。宪法首版的接受依据见[阶段记录](docs/PROJECT.md#阶段与后续条件)。从 [README](README.md#从哪里开始) 找使用入口，从当前 Issue 或已有计划核对交付范围、验收条件与有效委托。
 
 ## 开工与交付
 
@@ -12,12 +12,11 @@
 
 ## 固定版 SPE
 
-仅在 [LDC #6](https://github.com/MJ-AgentLab/local-agent/issues/6) 获准的单个批次内，按该任务的受控交接记录核对固定提交、树和五个文件对象，使用同版任务执行入口、资产规则及配套工具。核对不符时暂停。本批结束后例外失效。其他工作始终采用下列固定版，本批证据仍用封存时的工具读回。
-
-按 v0.2.0 从本地交接记录定位 [MJ-AgentLab/spe-framework](https://github.com/MJ-AgentLab/spe-framework/tree/ee3a2a083c1219a238d6b269b9ee7c84d80f875d)，核对仓库和提交 `ee3a2a083c1219a238d6b269b9ee7c84d80f875d`。下表路径相对该版 SPE 根。无法取回时暂停依赖步骤，不切换到浮动分支。
+执行前查 PROJECT 的[工程能力采用清单](docs/PROJECT.md#工程能力采用清单)。按所用能力的现行来源和范围，从交接记录核对仓库及完整提交。除插件预览外，下表路径相对对应源码根。拟采用项不替代现行规则。无法取回或证据冲突时暂停依赖步骤，禁止切换到浮动分支。
 
 | 工作 | 固定版入口 |
 |---|---|
+| 存量采用预览 | 显式调用已核验的 `project-adoption`，按 `skills/project-adoption/SKILL.md` 核对包外回执、同提交验证器和安装包，再读完整详细步骤 |
 | 接收需求 | `supporting-library/skills/intake-requirement/SKILL.md` |
 | 工作树与分支 | `supporting-library/skills/manage-git-workspace/SKILL.md` |
 | 提交协作 | `standards/collaboration/README.md`、`supporting-library/skills/create-or-reuse-pr/SKILL.md` |
@@ -34,5 +33,7 @@
 
 ## 资源与证据
 
+- [本机配置](README.md#1-填写本机配置)只核无值引用、实际消费者、路径边界与 Git 保护。保留已验运行树和绑定，未经授权不迁移或清理。
 - [远程资源登记](docs/PROJECT.md#远程资源登记)是唯一 RRG，沿用原表及[授权依据](docs/PROJECT.md#授权依据)。仅被动登记参数名称，不查找连接配置、不探测服务。托管 CI 只做离线检查，禁止访问 DGX、内网凭据或本地资产。
 - [工程资产中心](docs/PROJECT.md#工程资产中心eac)选用本地树外专属根。每次新写前核实际根及父目录身份、有效权限、用途、来源、绑定、操作授权、预算和余量。从 PROJECT 引用同范围有效决定，在批次索引登记复核结果。只在实质变化时重核相应范围。条件不明时暂停写入。封存后依据独立保存的回执，用固定版资产工具的 `readAsset` 读回核对。
+- [LDC #6](https://github.com/MJ-AgentLab/local-agent/issues/6) 的单批例外已结束。仅复查该批证据时，按原交接记录核对提交、树和五个对象，用封存时的工具及原回执读回。

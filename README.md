@@ -21,6 +21,10 @@ Windows 命令行客户端用 LangChain Agent 执行一条固定指令，检查�
 
 在 Windows 启动 Docker Desktop，使用 Linux 容器。在含有 `compose.yaml` 的工作树根打开 PowerShell。下例适用于 Local-Agent 项目根下有 `.bare` 和已核对权限的 `_local-config` 的布局。其他布局可直接将 `$awiEnv` 设为工作树外配置文件的绝对路径。
 
+由本机配置保管人确认来源和读取权限。换工作树时核对同一份树外文件和 CA 的实际路径与文件身份，始终显式传入 `--env-file`。先排除同名进程变量覆盖，路径、权限或归属不明时停止。已有离线启动器仍依赖其验收时的工作树、覆盖文件和缓存，回收前须核实保留入口能独立使用。
+
+两种模式下，Compose 分别将两份数据库密码作为 secrets 交给对应数据库和 Agent。真实模式另向 Agent 提供网关地址、模型名、API 密钥及只读 CA。Web 只需内部 Agent 地址和模式。CLI 继续使用独立的模拟配置或单次许可。验证 Web 配置用隔离合成材料，分别检查缺项、错误路径和无效材料，禁止回退到树内副本或系统信任。
+
 ```powershell
 $common = git rev-parse --path-format=absolute --git-common-dir
 if ($LASTEXITCODE -ne 0 -or (Split-Path -Leaf $common) -ne '.bare') { throw '请手动指定工作树外的配置路径' }
